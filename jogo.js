@@ -1,5 +1,6 @@
 import { novoJogo, tocar, ESPACOS } from './regras.js';
-import { LUGARES, QUANTOS } from './fases.js';
+import { LUGARES, QUANTOS, VISIVEL } from './fases.js';
+import { empilhar, carregar, achar } from './pilha.js';
 import { OBJETOS, desenho } from './objetos.js';
 
 const $ = id => document.getElementById(id);
@@ -31,23 +32,38 @@ function mostrarInicio() {
   $('lugares').innerHTML = LUGARES.map((l, k) => {
     const prontas = salvo.prontas[l.id] || 0;
     const botoes = l.fases.map((_, i) => `<button class="fase ${i < prontas ? 'pronta' : ''}" data-lugar="${k}" data-fase="${i}" aria-label="${l.nome}, fase ${i + 1}" ${i > prontas ? 'disabled' : ''}>${i + 1}<small>${i > prontas ? 'fechada' : i < prontas ? '✓ pronta' : 'jogar'}</small></button>`).join('');
-    return `<section class="lugar"><h2>${desenho(l.capa)}${l.nome}</h2><div class="fases">${botoes}</div></section>`;
+    return `<section class="lugar"><h2 style="background-image:url(img/lugar-${l.id}.webp)">${desenho(l.capa)}<span>${l.nome}</span></h2><div class="fases">${botoes}</div></section>`;
   }).join('');
 }
 
-function comecar(l, i) {
+async function comecar(l, i) {
   partida++;
   lugar = l; fase = i; toques = []; ocupado = false; erradas = new Set();
-  const palavras = lugar.fases[i];
-  jogo = novoJogo(embaralhar([...palavras]).map(palavra => ({ palavra, total: QUANTOS })));
+  const palavras = lugar.fases[i], quantos = QUANTOS[i], minha = partida;
+  jogo = novoJogo(embaralhar([...palavras]).map(palavra => ({ palavra, total: quantos })));
   $('inicio').hidden = true; $('jogo').hidden = false;
   $('titulo').textContent = `${lugar.nome} ${i + 1}`;
-  $('jogo').style.backgroundImage = `url(${lugar.id}.svg)`;
+  $('jogo').style.backgroundImage = `url(img/lugar-${lugar.id}.webp)`;
   $('caixas').innerHTML = '<button class="caixa"></button>'.repeat(3);
   jogo.caixas.forEach((c, k) => pintarCaixa(k, c));
   pintarBarra([]);
+  $('cena').innerHTML = ''; itens = [];
+  $('aviso').textContent = 'Fazendo a bagunça…';
+  const lista = embaralhar(palavras.flatMap(palavra => Array.from({ length: quantos }, (_, copia) => ({ palavra, copia }))));
+  try { await carregar(lista); } catch {
+    if (minha === partida) $('aviso').textContent = 'Sem internet para carregar as imagens. Tente de novo.';
+    return;
+  }
+  if (minha !== partida) return;
+  itens = empilhar(lista, $('cena'), $('jogo'), lugar.id, VISIVEL[i]);
+  $('cena').append(...itens.map((o, k) => {
+    const el = document.createElement('div');
+    el.className = 'obj';
+    el.innerHTML = desenho(o.palavra, o.copia);
+    el.style.cssText = `width:${o.t}px;height:${o.t}px;left:${o.x / $('cena').clientWidth * 100}%;top:${o.y / $('cena').clientHeight * 100}%;margin:${-o.t / 2}px;rotate:${o.giro}rad;z-index:${o.z}`;
+    return Object.assign(o, { id: k, el }).el;
+  }));
   $('aviso').textContent = 'Leia a caixa e toque no objeto certo.';
-  espalhar(palavras.flatMap(palavra => Array.from({ length: QUANTOS }, (_, copia) => ({ palavra, copia }))));
 }
 
 /* ---------- desenho da tela ---------- */
@@ -67,41 +83,9 @@ function pintarBarra(itens) {
 }
 
 let itens = [];
-function espalhar(lista) {
-  const cena = $('cena');
-  cena.innerHTML = '';
-  const W = cena.clientWidth, H = cena.clientHeight, n = lista.length;
-  const colunas = Math.max(1, Math.round(Math.sqrt(n * W / H))), linhas = Math.ceil(n / colunas);
-  itens = embaralhar(lista).map((o, i) => {
-    const linha = i / colunas | 0;
-    const nesta = linha === linhas - 1 ? n - linha * colunas : colunas;
-    const sorte = () => (Math.random() - .5) * .35;
-    const x = nesta === 1 ? .5 : limite((i % colunas + sorte()) / (nesta - 1));
-    const y = linhas === 1 ? .5 : limite((linha + sorte()) / (linhas - 1));
-    const el = document.createElement('div');
-    el.className = 'obj';
-    // a margem mantém o objeto inteiro dentro da tela
-    el.style.left = `calc(var(--t) * .52 + (100% - var(--t) * 1.04) * ${x})`;
-    el.style.top = `calc(var(--t) * .52 + (100% - var(--t) * 1.04) * ${y})`;
-    el.style.rotate = `${Math.random() * 60 - 30}deg`;
-    el.style.zIndex = Math.random() * 3 | 0;
-    el.innerHTML = desenho(o.palavra, o.copia);
-    cena.append(el);
-    return Object.assign(o, { id: i, el });
-  });
-  medir();
-}
-function medir() {
-  const c = $('cena');
-  if (!itens.length || !c.clientWidth) return;
-  const t = Math.sqrt(c.clientWidth * c.clientHeight / itens.length) * 1.06;
-  c.style.setProperty('--t', `${Math.max(54, Math.min(96, t))}px`);
-}
-addEventListener('resize', medir);
-
 function voar(item, de, para) {
   const a = de.getBoundingClientRect(), b = para.getBoundingClientRect();
-  const lado = Math.min(a.width, 80), alvo = Math.min(b.height, b.width) * .8;
+  const lado = de.offsetWidth || a.width, alvo = Math.min(b.height, b.width) * .8;
   const v = document.createElement('div');
   v.className = 'voando';
   v.innerHTML = desenho(item.palavra, item.copia);
@@ -169,17 +153,8 @@ async function mostrar(p) {
 
 $('cena').addEventListener('click', e => {
   if (jogo.estado !== 'jogando') return;
-  const livres = itens.filter(i => i.el.isConnected && !toques.includes(i));
-  const alvo = e.target.closest('.obj');
-  let item = livres.find(i => i.el === alvo);
-  if (!item) { // toque que caiu no vão: vale o objeto mais perto
-    let perto = 40;
-    for (const i of livres) {
-      const b = i.el.getBoundingClientRect();
-      const d = Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY);
-      if (d < perto) { perto = d; item = i; }
-    }
-  }
+  const c = $('cena').getBoundingClientRect();
+  const item = achar(itens.filter(i => i.el.isConnected && !toques.includes(i)), e.clientX - c.left, e.clientY - c.top, c.width, c.height);
   if (item) { toques.push(item); jogar(); }
 });
 

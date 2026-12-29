@@ -2,7 +2,8 @@
 // Cada fase usa um trecho da lista; as palavras se repetem de uma fase para outra, para fixar.
 const quatro = p => [p.slice(0, 6), p.slice(4, 11), p.slice(3), p];
 
-export const QUANTOS = 3; // objetos de cada palavra
+export const QUANTOS = [4, 5, 5, 5]; // objetos de cada palavra, por fase
+export const VISIVEL = [.5, .42, .36, .32]; // quanto de cada objeto aparece, no mínimo, na pilha
 export const LUGARES = [
   { id: 'cozinha', nome: 'Cozinha', capa: 'mug', fases: [
     ['apple', 'banana', 'egg', 'mug', 'bread', 'spoon'],

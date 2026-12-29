@@ -1,196 +1,75 @@
-// Desenhos próprios, em SVG 100x100. Cada objeto tem cores que variam na bagunça.
-const L = 'stroke="#4b2e20" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
-const p = (d, cor, extra = L) => `<path d="${d}" fill="${cor}" ${extra}/>`;
-const o = (cx, cy, rx, ry, cor, extra = L) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${cor}" ${extra}/>`;
-const r = (x, y, w, h, rx, cor, extra = L) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${cor}" ${extra}/>`;
-const brilho = (d, w = 5, op = .55) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;
-const sombra = d => `<path d="${d}" fill="#4b2e20" opacity=".16"/>`;
-const risco = (d, cor = '#4b2e20', w = 3) => `<path d="${d}" fill="none" stroke="${cor}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const METAL = '#cfd8df';
-
+// Palavras do jogo e traduções. As imagens (3 de cada) são geradas por ferramentas/gerar.mjs.
 export const OBJETOS = {
-  apple: { pt: 'maçã', cores: ['#e23b3b', '#7fc241', '#d92f4b'], svg: c =>
-    p('M50 32C36 20 12 28 13 54c1 22 17 38 28 37 5 0 6-2 9-2s4 2 9 2c11 1 27-15 28-37 1-26-23-34-37-22z', c) +
-    sombra('M85 48c3 24-14 42-26 41-4 0-6-2-9-2 20 0 32-18 35-39z') + risco('M50 33c0-10 3-17 8-22', '#4b2e20', 5) +
-    p('M56 22c6-11 18-13 26-9-4 10-15 15-26 9z', '#63b04a') + brilho('M25 47c1-6 5-10 10-11') },
-  banana: { pt: 'banana', cores: ['#ffd83d', '#f7c92b'], svg: c =>
-    p('M20 14c4-4 11-3 12 2 3 26 20 44 52 48 6 1 7 8 2 11-30 19-76-6-69-52 0-4 1-7 3-9z', c) +
-    sombra('M19 34c5 32 38 52 68 41-30 19-76-6-68-41z') + p('M19 14c4-5 12-4 13 2l-14 5z', '#7a5230') + brilho('M34 40c6 14 17 24 32 29', 4) },
-  egg: { pt: 'ovo', cores: ['#fff6e6', '#efc49a', '#fdeedd'], svg: c =>
-    p('M50 10c19 0 32 28 32 48S68 91 50 91 18 78 18 58s13-48 32-48z', c) +
-    sombra('M81 52c4 26-13 39-31 39-12 0-21-5-26-13 24 11 48 1 57-26z') + brilho('M32 44c2-8 6-14 11-18', 6, .9) },
-  bread: { pt: 'pão', cores: ['#e0a052', '#d38e45'], svg: c =>
-    p('M8 54c0-20 17-30 42-30s42 10 42 30c0 7-3 10-6 11v14c0 4-3 6-6 6H20c-3 0-6-2-6-6V65c-3-1-6-4-6-11z', c) +
-    sombra('M14 66c22 7 50 7 72-1v14c0 4-3 6-6 6H20c-3 0-6-2-6-6z') +
-    risco('M30 36l8 14M48 32l8 15M66 35l7 13', '#fbe0ae', 6) + brilho('M17 50c1-5 4-9 8-11', 4) },
-  cheese: { pt: 'queijo', cores: ['#ffcf3f', '#ffc02e'], svg: c =>
-    p('M8 52L70 18c14 4 22 16 22 34z', c) + p('M8 52h84v32H8z', '#ffdf73') +
-    o(28, 68, 7, 6, '#e8a91f') + o(54, 64, 5, 4.5, '#e8a91f') + o(74, 73, 8, 7, '#e8a91f') + o(64, 38, 7, 4.5, '#e8a91f') },
-  tomato: { pt: 'tomate', cores: ['#ee4a30', '#e23a28'], svg: c =>
-    o(50, 57, 39, 33, c) + sombra('M88 50c5 24-16 40-38 40-14 0-26-5-32-14 28 10 59 1 70-26z') +
-    p('M50 35l-20 6 9-11-13-8 17 1 7-13 6 13 18-1-13 8 8 11z', '#4fa347') + brilho('M21 56c1-6 4-10 8-13') },
-  carrot: { pt: 'cenoura', cores: ['#ff8c2e', '#f97b1f'], svg: c =>
-    p('M66 30c-6-14-2-22 4-24 2 6 2 10 1 14 5-8 12-11 18-9-1 7-6 12-12 15 5-1 11 0 15 4-6 6-15 7-23 4z', '#5cab4b') +
-    p('M57 28c7-5 20 7 16 16C64 64 34 86 12 93c-3 1-5-1-4-4 7-22 29-52 49-61z', c) +
-    risco('M45 39l9 8M58 56l-8-7M31 57l8 7M35 74l-6-6', '#c95c10') + brilho('M55 35c-6 3-11 8-15 12', 4) },
-  corn: { pt: 'milho', cores: ['#ffd23b'], svg: c =>
-    p('M50 6c15 6 21 26 20 46-1 18-9 34-20 34S31 70 30 52C29 32 35 12 50 6z', c) +
-    risco('M42 14v64M50 9v72M58 14v64M34 28h32M31 40h38M31 52h38M32 64h36', '#dc9d17', 2.5) +
-    p('M50 94C26 92 12 70 16 40c16 8 30 28 34 54z', '#79bd50') + p('M50 94c24-2 38-24 34-54-16 8-30 28-34 54z', '#5fa63f') },
-  mug: { pt: 'caneca', cores: ['#d9423f', '#9b7fd4', '#4b8fd6', '#f2ead9'], svg: c =>
-    `<path d="M68 38h8c20 0 20 34 0 34h-8" fill="none" stroke="#4b2e20" stroke-width="13"/><path d="M68 38h8c20 0 20 34 0 34h-8" fill="none" stroke="${c}" stroke-width="7"/>` +
-    p('M14 24h58v54c0 7-5 12-12 12H26c-7 0-12-5-12-12z', c) + sombra('M58 30h13v48c0 7-5 11-12 11h-9c6-2 8-6 8-11z') +
-    o(43, 24, 29, 9, '#fff7ea') + o(43, 26, 22, 5, '#8a5a3a', '') + brilho('M23 43v28', 6) },
-  glass: { pt: 'copo', cores: ['#bfe8f5', '#c8f0dd'], svg: c =>
-    p('M22 14h56l-8 72c0 4-3 6-7 6H37c-4 0-7-2-7-6z', c, L + ' fill-opacity=".9"') +
-    p('M26 42h48l-5 43c0 3-2 4-5 4H36c-3 0-5-1-5-4z', '#58b4e6', 'fill-opacity=".8"') +
-    o(50, 42, 24, 5, '#9bd9f5', '') + o(50, 14, 28, 6, '#eefaff') + brilho('M34 30l5 48', 5, .8) },
-  bottle: { pt: 'garrafa', cores: ['#4aa3df', '#3fae7a', '#5cc3c9'], svg: c =>
-    p('M40 18h20v12c0 7 12 9 12 22v34c0 5-3 8-8 8H36c-5 0-8-3-8-8V52c0-13 12-15 12-22z', c) +
-    sombra('M58 32c4 6 14 9 14 20v34c0 5-3 8-8 8h-9c5-14 6-42 3-62z') + r(28, 54, 44, 22, 0, '#fff8e8') +
-    o(50, 65, 7, 7, c, '') + r(37, 5, 26, 14, 4, '#f2f2ee') + brilho('M36 48c1-4 4-7 6-9', 4) },
-  plate: { pt: 'prato', cores: ['#fbf7ee', '#a9d8e8', '#f7c3cc'], svg: c =>
-    o(50, 52, 44, 40, c) + sombra('M93 48c3 26-19 44-43 44-16 0-29-7-36-18 32 14 66 2 79-26z') +
-    o(50, 51, 28, 25, '#fff', 'stroke="#4b2e20" stroke-width="2" stroke-opacity=".4"') + brilho('M16 45c2-8 8-16 15-20') },
-  bowl: { pt: 'tigela', cores: ['#6fb7e6', '#f29aa8', '#8fd0a8'], svg: c =>
-    p('M36 82h28l3 9H33z', c) + p('M7 38c0 28 18 47 43 47s43-19 43-47z', c) +
-    sombra('M91 42c-2 26-18 43-41 43-10 0-18-3-25-8 34 4 54-12 66-35z') + o(50, 38, 43, 12, '#fffaf0') +
-    o(50, 41, 34, 7, '#000', 'opacity=".08"') + o(25, 62, 4, 4, '#fff', '') + o(43, 70, 4, 4, '#fff', '') + o(61, 69, 4, 4, '#fff', '') + o(76, 60, 4, 4, '#fff', '') },
-  spoon: { pt: 'colher', cores: [METAL, '#e8c36a'], svg: c =>
-    p('M46 48h8l4 40c0 9-16 9-16 0z', c) + o(50, 28, 19, 24, c) + o(50, 28, 12, 17, '#4b2e20', 'opacity=".16"') + brilho('M40 28c0-7 3-11 7-13', 4, .9) },
-  fork: { pt: 'garfo', cores: [METAL, '#e8c36a'], svg: c =>
-    p('M30 7c0-4 7-4 7 0v22h4V7c0-4 7-4 7 0v22h4V7c0-4 7-4 7 0v22h4V7c0-4 7-4 7 0v28c0 9-7 13-13 15l3 39c0 8-14 8-14 0l3-39c-7-2-19-6-19-15z', c) + brilho('M50 58v28', 3, .8) },
-  knife: { pt: 'faca', cores: ['#3f6fc4', '#7a4a2c', '#c9413d'], svg: c =>
-    p('M42 56V6c18 6 24 26 22 50z', METAL) + brilho('M48 18v32', 4, .9) + r(39, 55, 26, 8, 2, '#9aa7b1') +
-    p('M42 63h20v24c0 9-20 9-20 0z', c) + o(52, 71, 2.5, 2.5, '#fff', '') + o(52, 82, 2.5, 2.5, '#fff', '') },
-  pan: { pt: 'frigideira', cores: ['#4c5661', '#c4553b', '#2f6d9e'], svg: c =>
-    p('M60 53l9-9 25 27c6 8-4 17-11 11z', '#6b432b') + o(39, 37, 34, 32, c) + o(39, 37, 25, 23, '#333b44') + brilho('M22 34c1-7 6-12 12-13', 4, .5) },
-  pot: { pt: 'panela', cores: ['#d64a45', '#4c9ec9', '#7bb661'], svg: c =>
-    r(3, 50, 18, 11, 5, '#4b4b52') + r(79, 50, 18, 11, 5, '#4b4b52') + p('M14 40h72v38c0 8-5 13-13 13H27c-8 0-13-5-13-13z', c) +
-    sombra('M72 41h13v37c0 8-5 12-12 12h-8c5-2 7-6 7-12z') + p('M10 40c4-16 20-20 40-20s36 4 40 20z', c) + r(42, 9, 16, 11, 5, '#4b4b52') +
-    brilho('M24 52v24', 6) + brilho('M25 33c4-4 9-5 14-6', 4) },
-  kettle: { pt: 'chaleira', cores: ['#58b9a8', '#e8a23c', '#d2504c'], svg: c =>
-    `<path d="M28 38C28 2 74 2 74 38" fill="none" stroke="#4b2e20" stroke-width="12"/><path d="M28 38C28 2 74 2 74 38" fill="none" stroke="#7a4a2c" stroke-width="6"/>` +
-    p('M27 62L5 42l9-7 24 14z', c) + p('M24 88c-6-28 6-52 27-52s34 24 28 52c-1 4-54 4-55 0z', c) +
-    sombra('M66 41c13 10 17 29 13 47-1 2-14 3-27 3 16-10 20-30 14-50z') + r(43, 28, 16, 9, 4, '#4b4b52') + brilho('M33 72c-1-9 1-16 6-22') },
-  glove: { pt: 'luva', cores: ['#f2b632', '#4fb7a2', '#ef7f9a'], svg: c =>
-    p('M31 68L13 47c-7-9 4-18 12-10l7 8V22c0-22 47-22 47 2v44z', c) + sombra('M64 9c10 2 15 8 15 15v44H64c4-18 5-40 0-59z') +
-    r(27, 67, 56, 23, 6, '#fff8e8') + risco('M38 74v9M50 74v9M62 74v9M73 74v9', '#d9a') + brilho('M41 32c0-8 3-12 8-14') },
-
-  /* ---------- sala ---------- */
-  lamp: { pt: 'abajur', cores: ['#f2b632', '#e58a9b', '#7fb9d9'], svg: c =>
-    r(45, 48, 10, 34, 2, '#a8703f') + o(50, 86, 24, 7, '#a8703f') + p('M32 10h36l18 42H14z', c) + sombra('M60 11h8l17 40H70z') + brilho('M34 20l-9 23', 5) },
-  clock: { pt: 'relógio', cores: ['#d9534a', '#4f9f8f', '#8a5a3a'], svg: c =>
-    p('M28 80l-9 12M72 80l9 12', 'none', 'stroke="#4b2e20" stroke-width="7" stroke-linecap="round"') + o(24, 17, 13, 9, c) + o(76, 17, 13, 9, c) + o(50, 52, 39, 38, c) + o(50, 52, 29, 28, '#fffaf0') +
-    risco('M50 52V33M50 52l13 8', '#4b2e20', 5) + risco('M50 27v3M50 74v3M24 52h3M73 52h3', '#4b2e20', 3) },
-  book: { pt: 'livro', cores: ['#3f7fc4', '#c94b45', '#5ba05a'], svg: c =>
-    p('M22 10h58v68H26c-6 0-9 3-9 7V16c0-4 2-6 5-6z', c) + p('M80 78v13H25c-11 0-11-13 0-13z', '#fff8e8') + risco('M26 84h50', '#c9b99c', 2) + sombra('M22 11h7v66c-5 0-9 1-11 4V16c0-3 2-5 4-5z') +
-    r(38, 24, 32, 20, 3, '#ffe9a8', 'stroke="#4b2e20" stroke-width="2"') + risco('M44 31h20M44 37h13', '#4b2e20', 2.5) },
-  candle: { pt: 'vela', cores: ['#f7ecd6', '#e88fa6', '#b7a0dc'], svg: c =>
-    p('M50 4c12 13 10 25 0 25S38 17 50 4z', '#ffb52e') + p('M50 15c5 6 4 12 0 12s-5-6 0-12z', '#fff0a8', '') + risco('M50 27v9') + p('M33 38c0-7 34-7 34 0v44H33z', c) + p('M33 40c8 5 6 15 11 15s2-9 9-9 6 7 14-4', 'none') + sombra('M58 37c5 0 8 1 8 3v41h-8z') + p('M16 79h68c0 10-8 14-18 14H34c-10 0-18-4-18-14z', '#d9a441') },
-  pillow: { pt: 'almofada', cores: ['#f0a3b5', '#7fb9d9', '#f2c14e'], svg: c =>
-    p('M10 14c14 7 66 7 80 0 5 0 6 3 5 6-7 16-7 44 0 60 1 4-1 7-5 6-14-7-66-7-80 0-4 1-6-2-5-6 7-16 7-44 0-60-1-3 0-6 5-6z', c) + sombra('M88 24c-6 18-5 40 1 58-14-6-60-6-76 1 40-4 68-18 75-59z') +
-    p('M50 68C28 52 33 35 43 36c4 0 6 3 7 6 1-3 3-6 7-6 10-1 15 16-7 32z', '#fff8f0', '') + brilho('M22 28c8 2 14 2 20 2', 4) },
-  picture: { pt: 'quadro', cores: ['#b3743c', '#e0b13e', '#8d6bb5'], svg: c =>
-    r(7, 14, 86, 72, 5, c) + r(18, 25, 64, 50, 1, '#aee0f5') + o(68, 37, 6, 6, '#ffd54a', '') + p('M18 75V62l18-22 15 19 10-10 21 19v7z', '#6cb35a', '') + r(18, 25, 64, 50, 1, 'none') + brilho('M13 30v24', 3) },
-  vase: { pt: 'vaso', cores: ['#4b8fd6', '#d9775a', '#58b4a2'], svg: c =>
-    p('M34 8h32c3 0 4 5 1 8-7 7-5 14 5 23 17 16 10 53-7 53H35c-17 0-24-37-7-53 10-9 12-16 5-23-3-3-2-8 1-8z', c) + sombra('M62 30c4 8 20 16 20 34 0 15-7 28-17 28h-9c14-15 14-42 6-62z') + risco('M22 56c9 7 17-7 28 0s19-7 28 0', '#fff', 5) + brilho('M34 74c1 5 2 8 4 11', 4) + o(50, 11, 16, 3, '#4b2e20', 'opacity=".35"') },
-  plant: { pt: 'planta', cores: ['#d4703f', '#5a93c7', '#e3b23c'], svg: c =>
-    p('M49 62C40 40 20 36 8 40c4 18 22 26 41 22z', '#5cab4b') + p('M51 62c9-22 29-26 41-22-4 18-22 26-41 22z', '#4b993c') + p('M50 62C32 44 36 18 50 5c14 13 18 39 0 57z', '#6fc05a') + risco('M50 20v40', '#3d7f31', 2.5) +
-    p('M26 66h48l-7 27H33z', c) + r(21, 57, 58, 12, 4, c) + sombra('M62 69h11l-7 23h-9z') },
-  phone: { pt: 'telefone', cores: ['#d94b45', '#4aa39a', '#efe2c4'], svg: c =>
-    p('M26 40h48l14 40c2 6-1 11-7 11H19c-6 0-9-5-7-11z', c) + p('M8 36C8 4 92 4 92 36c0 8-3 10-8 10H73c-5 0-6-3-6-10-6-5-28-5-34 0 0 7-1 10-6 10H16c-5 0-8-2-8-10z', c) + o(50, 65, 19, 17, '#fffaf0') + o(50, 65, 7, 6, c) +
-    ['50 52', '61 58', '62 70', '50 77', '38 70', '39 58'].map(q => o(...q.split(' '), 2.5, 2.5, '#4b2e20', '')).join('') + brilho('M18 28c4-6 11-9 18-10', 4) },
-  key: { pt: 'chave', cores: ['#f2bd3a', '#c3ccd3', '#d98d4e'], svg: c =>
-    p('M43 46h14v46c0 3-14 3-14 0z', c) + p('M56 64h16v9H56zM56 79h12v9H56z', c) + `<path d="M50 6a23 23 0 1 0 .1 0zM50 19a9 9 0 1 1-.1 0z" fill="${c}" fill-rule="evenodd" ${L}/>` + brilho('M34 25c1-5 4-8 8-10', 4) },
-  basket: { pt: 'cesta', cores: ['#d79a55', '#c27f45'], svg: c =>
-    `<path d="M22 44C22-4 78-4 78 44" fill="none" stroke="#4b2e20" stroke-width="12"/><path d="M22 44C22-4 78-4 78 44" fill="none" stroke="${c}" stroke-width="6"/>` + p('M12 46h76l-9 41c-1 4-3 6-7 6H28c-4 0-6-2-7-6z', c) +
-    risco('M17 60h66M20 75h60M34 48l4 44M50 48v44M66 48l-4 44', '#8a5526', 2.5) + r(7, 39, 86, 12, 6, '#e8b578') },
-  radio: { pt: 'rádio', cores: ['#d9654a', '#6aaea5', '#d9a441'], svg: c =>
-    risco('M66 28L84 6', '#4b2e20', 4) + o(85, 6, 3, 3, '#4b2e20', '') + p('M26 28c0-14 40-14 40 0', 'none') + r(6, 28, 88, 60, 10, c) + o(33, 58, 19, 19, '#fff3dc') + risco('M22 52h22M20 58h26M22 64h22', '#4b2e20', 2.5) + r(60, 38, 26, 14, 3, '#fff3dc') + risco('M74 40v10', '#d33', 2.5) + o(66, 70, 6, 6, '#fff3dc') + o(82, 70, 6, 6, '#fff3dc') },
-
-  /* ---------- quarto ---------- */
-  shirt: { pt: 'camisa', cores: ['#4b9fd9', '#ef7f6a', '#7bbf6a'], svg: c =>
-    p('M34 12L8 28l9 24 11-5v41c0 3 1 4 4 4h36c3 0 4-1 4-4V47l11 5 9-24-26-16c-6 10-26 10-32 0z', c) + sombra('M72 47v41c0 3-1 4-4 4H57c6-14 8-32 8-52z') + risco('M28 47V34M72 47V34') + brilho('M37 40v30', 5, .4) },
-  pants: { pt: 'calça', cores: ['#4a6fa8', '#8a6a4c', '#5d6470'], svg: c =>
-    p('M25 8h50l9 82c0 2-1 3-3 3H62c-2 0-3-1-3-3l-9-48-9 48c0 2-1 3-3 3H19c-2 0-3-1-3-3z', c) + r(24, 7, 52, 11, 2, c) + risco('M50 18v22M31 19c0 9-4 12-9 13M69 19c0 9 4 12 9 13') + sombra('M68 40l8 52h7l-7-68z') + r(46, 8, 8, 8, 1, '#ffd45e', 'stroke="#4b2e20" stroke-width="2"') },
-  dress: { pt: 'vestido', cores: ['#e86a92', '#8f7fd0', '#f0b63f'], svg: c =>
-    p('M32 6c2 14 34 14 36 0l8 3-6 34 22 42c-16 11-68 11-84 0l22-42-6-34z', c) + sombra('M68 44l22 41c-8 5-20 7-30 8 6-15 6-33 2-49z') + p('M30 41h40v9H30z', '#fff3dc') + ['32 70', '50 64', '66 73', '48 81'].map(q => o(...q.split(' '), 3.5, 3.5, '#fff', '')).join('') },
-  sock: { pt: 'meia', cores: ['#e85d5d', '#58aeda', '#6fb86a'], svg: c =>
-    p('M34 8h34v46c0 8-4 11-11 16L34 88C18 98 2 80 17 68l17-14z', c) + risco('M36 30h31M36 40h31', '#fff', 5) + p('M34 8h34v13H34z', '#fff8ea') + p('M17 68c-15 12 1 30 17 20l3-2C35 74 28 68 17 68z', '#fff8ea') },
-  shoe: { pt: 'sapato', cores: ['#d94b45', '#3f73b8', '#7a4a2c'], svg: c =>
-    p('M8 28c10 6 22 4 30-3 9 18 22 25 40 28 12 2 17 9 16 20H8c-4-14-4-31 0-45z', c) + p('M5 72h90v5c0 6-3 9-8 9H13c-5 0-8-3-8-9z', '#fff8ea') + risco('M40 43l10-8M49 50l9-9M59 55l7-9', '#fff', 5) + sombra('M70 60c10 0 18 4 23 12H62z') + brilho('M16 42v18', 4) },
-  hat: { pt: 'chapéu', cores: ['#e8bf6a', '#8f6b4c', '#e79aa8'], svg: c =>
-    o(50, 72, 46, 16, c) + p('M23 70c-3-38 6-52 27-52s30 14 27 52c-12 8-42 8-54 0z', c) + p('M22 56c14 8 42 8 56 0l-1 14c-12 8-42 8-54 0z', '#c94b45') + brilho('M33 46c1-8 4-13 9-16') },
-  bag: { pt: 'bolsa', cores: ['#c9628a', '#a8703f', '#4f9f8f'], svg: c =>
-    `<path d="M32 42C32 0 68 0 68 42" fill="none" stroke="#4b2e20" stroke-width="11"/><path d="M32 42C32 0 68 0 68 42" fill="none" stroke="${c}" stroke-width="5"/>` + p('M18 38h64l9 46c1 5-2 8-7 8H16c-5 0-8-3-7-8z', c) + sombra('M74 39h7l9 45c1 5-2 7-6 7H70c6-14 7-34 4-52z') + p('M18 38h64l3 16c-20 12-50 12-70 0z', c) + r(43, 54, 14, 13, 3, '#ffd45e') + brilho('M23 66l-3 14', 4) },
-  ring: { pt: 'anel', cores: ['#f2bd3a', '#c3ccd3'], svg: c =>
-    `<path d="M50 34a29 29 0 1 0 .1 0zM50 45a18 18 0 1 1-.1 0z" fill="${c}" fill-rule="evenodd" ${L}/>` + p('M32 18l9-12h18l9 12-18 23z', '#7fd6ee') + risco('M32 18h36M41 6l4 12 5 21 5-21 4-12', '#4b2e20', 2) + brilho('M27 58c-1 5 0 10 3 14', 4) },
-  belt: { pt: 'cinto', cores: ['#8a552f', '#3f444d', '#b8453f'], svg: c =>
-    `<path d="M50 14C18 14 6 34 6 52s16 36 44 36 44-18 44-36-12-38-44-38zM50 30c20 0 29 10 29 22S68 72 50 72 21 64 21 52s9-22 29-22z" fill="${c}" fill-rule="evenodd" ${L}/>` + `<path d="M34 66h32v28H34zM41 73v14h18V73z" fill="#ffd045" fill-rule="evenodd" ${L}/>` + risco('M50 80h16', '#4b2e20', 4) + [20, 78].map(x => o(x, 71, 2, 2, '#fff', '')).join('') + brilho('M22 29c6-5 13-7 20-8', 3) },
-  umbrella: { pt: 'guarda-chuva', cores: ['#e0524c', '#4b8fd6', '#8f7fd0'], svg: c =>
-    risco('M50 46v36c0 14 20 14 20 0', '#4b2e20', 10) + risco('M50 46v36c0 14 20 14 20 0', '#d9a441', 4) + p('M4 52C6 22 26 10 50 10s44 12 46 42c-8-8-22-8-30 0-8-8-24-8-32 0-8-8-22-8-30 0z', c) + risco('M50 10C38 22 34 36 34 52M50 10c12 12 16 26 16 42M50 10V4') + brilho('M16 36c3-7 8-12 14-15', 4) },
-  scarf: { pt: 'cachecol', cores: ['#d9534a', '#4f9f8f', '#5a78c0'], svg: c =>
-    p('M52 40l22 48-20 7-18-46z', c) + p('M38 42l-4 50H12l8-52z', c) + p('M12 26c12-20 64-20 76 0 4 9-2 18-10 21-16 7-40 7-56 0-8-3-14-12-10-21z', c) + risco('M30 32c12 6 28 6 40 0') + risco('M17 70h18M16 80h18M60 72l10-4M64 82l10-4', '#fff', 5) + brilho('M20 27c4-5 10-7 17-9', 4) },
-  skirt: { pt: 'saia', cores: ['#f0a03f', '#d9638f', '#5fa8a0'], svg: c =>
-    p('M28 16h44l22 66c-14 12-74 12-88 0z', c) + r(27, 11, 46, 12, 3, '#fff3dc') + risco('M38 24L26 87M50 24v66M62 24l12 63') + sombra('M66 24h7l20 58c-4 3-9 5-16 6z') },
-
-  /* ---------- jardim ---------- */
-  flower: { pt: 'flor', cores: ['#f0708f', '#a487dd', '#ff9a45'], svg: c =>
-    risco('M50 50v44', '#4b2e20', 9) + risco('M50 50v44', '#5cab4b', 4) + p('M50 82c4-14 16-18 28-15-4 13-15 18-28 15z', '#5cab4b') + [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a} 50 34)">${o(50, 17, 11, 14, c)}</g>`).join('') + o(50, 34, 11, 11, '#ffd84a') },
-  leaf: { pt: 'folha', cores: ['#6cbf55', '#e8a03a', '#4b993c'], svg: c =>
-    p('M20 80C4 38 40 8 90 10c4 50-26 88-70 70z', c) + risco('M8 93C26 70 48 46 74 26M42 60V38M56 45V28M36 66l24 2M50 52l25 1') },
-  bird: { pt: 'pássaro', cores: ['#55a8e2', '#ee6a5a', '#f2c23a'], svg: c =>
-    risco('M44 78v14M58 78v14M38 93h10M53 93h10', '#4b2e20', 4) + p('M22 60L3 46l3 26z', c) + p('M86 38l12 5-13 6z', '#ffac33') + p('M18 58c0-14 16-10 26-24 6-20 44-20 44 8 0 24-14 40-38 40-20 0-32-10-32-24z', c) + p('M46 80c14-2 28-14 30-28 10 4 4 28-26 30z', '#fff3dc', '') + p('M30 54c12-6 24-2 28 6-6 12-22 12-28-6z', '#4b2e20', 'opacity=".28"') + o(71, 35, 4.5, 4.5, '#33231a', '') + o(72.500, 33.500, 1.500, 1.500, '#fff', '') },
-  bee: { pt: 'abelha', cores: ['#ffcf3a'], svg: c =>
-    o(40, 26, 13, 20, '#dff3fb') + o(62, 26, 13, 20, '#dff3fb') + p('M90 58l9 3-9 4z', '#4b2e20') + o(52, 60, 39, 25, c) + p('M44 36c-5 15-5 33 0 48l12 1c-5-16-5-34 0-50zM69 38c6 14 6 30 0 44l10-5c5-10 5-24 0-34z', '#4b2e20', '') + o(25, 55, 4, 5, '#33231a', '') + risco('M22 67c4 4 8 4 11 1M24 38c-2-8-7-10-12-9M33 35c0-8-4-12-8-13') },
-  snail: { pt: 'caracol', cores: ['#d98d4e', '#c9628a', '#6a9fd0'], svg: c =>
-    risco('M18 46L12 26M27 45l3-20', '#4b2e20', 4) + o(12, 24, 4, 4, '#4b2e20', '') + o(30, 23, 4, 4, '#4b2e20', '') + p('M10 56c0-14 22-14 22 0 0 12 4 18 16 18h34c8 0 14 8 15 14H28C14 88 10 72 10 56z', '#f4d9a6') + o(59, 48, 29, 29, c) + risco('M59 49c5-7 13 0 9 8-7 11-24 5-23-9 2-17 27-21 36-5', '#4b2e20', 4) + o(18, 56, 2.500, 3, '#33231a', '') + risco('M15 65c3 2 6 2 8 0', '#4b2e20', 2) },
-  butterfly: { pt: 'borboleta', cores: ['#f2913d', '#a487dd', '#58b4e6'], svg: c =>
-    p('M48 48C38 14 4 8 5 32c1 16 16 22 26 22-16 4-18 32-2 34 12 1 19-16 19-32z', c) + p('M52 48C62 14 96 8 95 32c-1 16-16 22-26 22 16 4 18 32 2 34-12 1-19-16-19-32z', c) + o(23, 33, 7, 7, '#fff3dc', '') + o(77, 33, 7, 7, '#fff3dc', '') + o(31, 73, 5, 5, '#fff3dc', '') + o(69, 73, 5, 5, '#fff3dc', '') + risco('M48 26c-2-10-6-15-12-16M52 26c2-10 6-15 12-16') + o(50, 51, 5, 26, '#6b432b') },
-  mushroom: { pt: 'cogumelo', cores: ['#e0463f', '#b9794a'], svg: c =>
-    p('M36 50h28c-2 14 0 24 5 34 2 5-1 8-6 8H37c-5 0-8-3-6-8 5-10 7-20 5-34z', '#fff3dc') + p('M5 52C6 22 28 8 50 8s44 14 45 44c0 8-90 8-90 0z', c) + o(32, 32, 8, 7, '#fff', '') + o(58, 23, 7, 6, '#fff', '') + o(74, 41, 8, 6, '#fff', '') + o(48, 45, 6, 4.500, '#fff', '') },
-  bucket: { pt: 'balde', cores: ['#4b9fd9', '#e0604f', '#8fa0ac'], svg: c =>
-    risco('M14 30C16-6 84-6 86 30', '#4b2e20', 5) + p('M12 28h76L77 86c-1 5-4 7-9 7H32c-5 0-8-2-9-7z', c) + sombra('M74 30h13L76 86c-1 4-3 6-7 6h-9c10-14 14-40 14-62z') + o(50, 28, 38, 10, '#eaf3f8') + o(50, 30, 30, 6, '#4b2e20', 'opacity=".3"') + brilho('M26 46l6 32', 6) },
-  shovel: { pt: 'pá', cores: ['#d9534a', '#8fa0ac', '#4f9f8f'], svg: c =>
-    r(45, 14, 10, 48, 2, '#c98a4b') + r(30, 5, 40, 12, 6, '#c98a4b') + p('M28 54h44v18c0 12-12 18-22 25-10-7-22-13-22-25z', c) + brilho('M38 63v11', 5) + risco('M50 56v20', '#4b2e20', 2.500) },
-  frog: { pt: 'sapo', cores: ['#73c054', '#4fae7a'], svg: c =>
-    o(17, 78, 15, 12, c) + o(83, 78, 15, 12, c) + o(50, 66, 38, 25, c) + o(28, 27, 14, 14, c) + o(72, 27, 14, 14, c) + o(50, 46, 37, 24, c) + o(28, 27, 8, 8, '#fff') + o(72, 27, 8, 8, '#fff') + o(29, 28, 4, 4, '#33231a', '') + o(71, 28, 4, 4, '#33231a', '') + risco('M28 50c12 13 32 13 44 0') + o(50, 78, 18, 9, '#fff3c4', 'opacity=".75"') },
-  cat: { pt: 'gato', cores: ['#f0a04b', '#9aa3ad', '#fff3e0'], svg: c =>
-    risco('M74 84c22 0 22-22 12-30', '#4b2e20', 13) + risco('M74 84c22 0 22-22 12-30', c, 7) + p('M26 92c-4-28 4-44 24-44s30 16 26 44z', c) + p('M20 10l16 10c8-3 20-3 28 0l16-10c3 12 4 24 2 32-4 28-60 28-64 0-2-8-1-20 2-32z', c) + o(37, 36, 4, 5, '#33231a', '') + o(63, 36, 4, 5, '#33231a', '') + p('M46 44h8l-4 5z', '#e07a86') + risco('M50 49c-1 5-6 5-8 3M50 49c1 5 6 5 8 3M14 40l14 3M14 50l14-2M86 40l-14 3M86 50l-14-2M44 92V78M56 92V78', '#4b2e20', 2.500) },
-  boot: { pt: 'bota', cores: ['#f2c23a', '#4f9f6f', '#d9534a'], svg: c =>
-    p('M30 8h34v46c12 6 28 8 28 26v6H28c-2-24 4-52 2-78z', c) + p('M26 84h68v9H26z', '#5a4034') + r(27, 6, 40, 12, 4, '#fff3dc') + sombra('M56 19h7v36c12 6 28 8 28 25v4H70c0-14-14-18-14-30z') + brilho('M39 28v28', 6) },
-
-  /* ---------- doceria ---------- */
-  cake: { pt: 'bolo', cores: ['#f7b3c4', '#a5673f', '#fff1d6'], svg: c =>
-    o(50, 86, 45, 9, '#dff0f5') + p('M14 40h72v40c0 10-72 10-72 0z', '#f2cf8c') + risco('M14 62c10 8 62 8 72 0', '#fff8ea', 6) + p('M12 38c0-14 76-14 76 0v12c0 8-9 8-10 0-2 12-14 12-15 2-2 12-16 14-19 1-3 10-15 8-16-2-2 8-16 6-16-3z', c) + o(50, 36, 36, 9, c) + o(50, 20, 9, 9, '#e23b4a') + risco('M50 12c1-5 4-7 8-8') + brilho('M46 17l2-1', 3, .8) },
-  cookie: { pt: 'biscoito', cores: ['#d9a05b', '#c98a48'], svg: c =>
-    p('M50 8c24 0 42 18 42 42S74 92 50 92 8 74 8 50 26 8 50 8z', c) + sombra('M90 42c5 28-16 50-40 50-16 0-28-7-35-18 32 14 62 0 75-32z') + ['34 30', '60 24', '74 46', '48 50', '26 56', '44 74', '68 70'].map(q => o(...q.split(' '), 6, 5.500, '#5e3820', '')).join('') },
-  donut: { pt: 'rosquinha', cores: ['#f58fb0', '#7a482b', '#8fd0e8'], svg: c =>
-    `<path d="M50 10a42 40 0 1 0 .1 0zM50 38a13 12 0 1 1-.1 0z" fill="#e3ab62" fill-rule="evenodd" ${L}/>` + `<path d="M50 14C24 14 12 32 13 50c1 9 9 6 12 13 4 9 12 4 18 11 6 6 14 3 19-3 6-6 14-1 18-9 3-6 8-6 8-14 0-18-14-34-38-34zM50 38a13 12 0 1 1-.1 0z" fill="${c}" fill-rule="evenodd" ${L}/>` +
-    risco('M32 30l5 4', '#ffe14d', 4) + risco('M58 24l6 1M74 52l3-5', '#fff', 4) + risco('M24 48l5-3M62 62l5 3', '#6fd06a', 4) + risco('M74 34l3 5M42 66l5 1', '#ffe14d', 4) },
-  pie: { pt: 'torta', cores: ['#d9553f', '#7d5aa8', '#f0a03f'], svg: c =>
-    p('M12 54h76l-10 30c-1 4-3 5-7 5H29c-4 0-6-1-7-5z', '#c3ccd3') + risco('M28 58l5 28M43 58l2 30M57 58l-2 30M72 58l-5 28', '#8b979f', 2.500) + o(50, 46, 44, 20, '#e3ab62') + o(50, 43, 35, 14, c) + `<path d="M36 31v25M50 29v28M64 31v25M18 38h64M16 47h68" stroke="#4b2e20" stroke-width="9"/><path d="M36 31v25M50 29v28M64 31v25M18 38h64M16 47h68" stroke="#f0c47c" stroke-width="5"/>` + `<ellipse cx="50" cy="44" rx="39" ry="17" fill="none" stroke="#4b2e20" stroke-width="10"/><ellipse cx="50" cy="44" rx="39" ry="17" fill="none" stroke="#e8b46a" stroke-width="5"/>` },
-  candy: { pt: 'bala', cores: ['#ef5a6f', '#5bb8e0', '#8fcf5a'], svg: c =>
-    p('M30 50L6 30c-4 10-4 30 0 40z', c) + p('M70 50l24-20c4 10 4 30 0 40z', c) + o(50, 50, 28, 25, c) + risco('M42 28c-10 14-10 30 0 44M60 28c-10 14-10 30 0 44', '#fff', 7) + o(50, 50, 28, 25, 'none') + risco('M12 42l10 6M12 58l10-6M88 42l-10 6M88 58l-10-6', '#4b2e20', 2.500) },
-  lollipop: { pt: 'pirulito', cores: ['#f2668b', '#8f7fd0', '#f7a13c'], svg: c =>
-    risco('M50 58v36', '#4b2e20', 10) + risco('M50 58v36', '#fff', 5) + o(50, 36, 31, 31, c) + risco('M50 37c4-6 11 0 8 7-6 11-22 5-21-8 2-17 26-20 34-4 6 14-2 28-16 32', '#fff', 6) + o(50, 36, 31, 31, 'none') },
-  'ice cream': { pt: 'sorvete', cores: ['#f7a6bd', '#8a5535', '#a8dfc4'], svg: c =>
-    p('M26 48h48L50 97z', '#e3ab62') + risco('M36 52l22 28M50 52l14 16M64 52L42 80M50 52L36 68', '#a86f35', 2.500) + o(50, 30, 27, 25, c) + p('M20 42c0-7 60-7 60 0 2 10-8 12-12 6-3 8-14 8-18 0-4 8-14 8-18 0-4 6-14 4-12-6z', c) + brilho('M32 27c1-6 5-10 10-12') + o(56, 6, 6, 5, '#e23b4a') },
-  milk: { pt: 'leite', cores: ['#5aa9e6', '#7bbf6a'], svg: c =>
-    p('M24 36l10-20h34l10 20v53c0 3-2 5-5 5H29c-3 0-5-2-5-5z', '#fffdf6') + r(32, 6, 38, 12, 2, c) + p('M24 36l10-18h34l10 18z', c) + p('M24 60c9-8 18 8 27 0s18 8 27 0v29c0 3-2 5-5 5H29c-3 0-5-2-5-5z', c) + p('M51 41c5 7 5 13 0 13s-5-6 0-13z', c, '') },
-  juice: { pt: 'suco', cores: ['#ff9d2e', '#e6506a', '#9ccf45'], svg: c =>
-    risco('M54 40L64 6l14-2', '#4b2e20', 9) + risco('M54 40L64 6l14-2', '#fff', 4) + p('M20 26h60l-8 62c-1 4-3 6-7 6H35c-4 0-6-2-7-6z', '#eaf7fb', L + ' fill-opacity=".8"') + p('M24 40h52l-6 46c0 3-2 5-5 5H35c-3 0-5-2-5-5z', c, '') + o(22, 27, 15, 15, '#ffb03a') + o(22, 27, 10, 10, '#ffe08a', '') + risco('M22 18v18M13 27h18', '#ffb03a', 2.500) + brilho('M38 50l3 30') },
-  popcorn: { pt: 'pipoca', cores: ['#e0463f', '#4b8fd6'], svg: c =>
-    [['24', '34'], ['42', '22'], ['62', '22'], ['78', '34'], ['34', '38'], ['52', '36'], ['68', '40']].map(([x, y]) => o(x, y, 13, 12, '#fff2c0')).join('') + p('M14 42h72L76 94H24z', '#fffaf0') + p('M28 43h14l3 50H33zM58 43h14l-5 50H55z', c, '') + p('M14 42h72L76 94H24z', 'none') },
-  cupcake: { pt: 'bolinho', cores: ['#f58fb0', '#fff1d6', '#a5d8ee'], svg: c =>
-    p('M20 56h60l-9 34c-1 3-3 4-6 4H35c-3 0-5-1-6-4z', '#c77f4a') + risco('M34 60l5 32M50 60v32M66 60l-5 32', '#4b2e20', 2.500) + p('M50 10c16 0 18 12 14 18 14 0 18 12 12 18 14 2 12 17-2 17H26c-14 0-16-15-2-17-6-6-2-18 12-18-4-6-2-18 14-18z', c) + risco('M36 28c8 5 18 5 28 0M24 46c14 6 36 6 52 0', '#4b2e20', 2) + o(50, 10, 7, 7, '#e23b4a') },
-  cherry: { pt: 'cereja', cores: ['#d92f4b', '#b3243c'], svg: c =>
-    risco('M28 62C32 36 46 18 66 10M72 64C74 40 70 22 66 10', '#4b2e20', 8) + risco('M28 62C32 36 46 18 66 10M72 64C74 40 70 22 66 10', '#6aae4e', 3) + p('M66 10C48-2 34 6 28 16c14 8 28 6 38-6z', '#6cbf55') + o(27, 72, 21, 20, c) + o(73, 74, 21, 20, c) + brilho('M15 68c1-4 4-7 7-8M61 70c1-4 4-7 7-8') },
+  apple: { pt: 'maçã' },
+  banana: { pt: 'banana' },
+  egg: { pt: 'ovo' },
+  bread: { pt: 'pão' },
+  cheese: { pt: 'queijo' },
+  tomato: { pt: 'tomate' },
+  carrot: { pt: 'cenoura' },
+  corn: { pt: 'milho' },
+  mug: { pt: 'caneca' },
+  glass: { pt: 'copo' },
+  bottle: { pt: 'garrafa' },
+  plate: { pt: 'prato' },
+  bowl: { pt: 'tigela' },
+  spoon: { pt: 'colher' },
+  fork: { pt: 'garfo' },
+  knife: { pt: 'faca' },
+  pan: { pt: 'frigideira' },
+  pot: { pt: 'panela' },
+  kettle: { pt: 'chaleira' },
+  glove: { pt: 'luva' },
+  lamp: { pt: 'abajur' },
+  clock: { pt: 'relógio' },
+  book: { pt: 'livro' },
+  candle: { pt: 'vela' },
+  pillow: { pt: 'almofada' },
+  picture: { pt: 'quadro' },
+  vase: { pt: 'vaso' },
+  plant: { pt: 'planta' },
+  phone: { pt: 'telefone' },
+  key: { pt: 'chave' },
+  basket: { pt: 'cesta' },
+  radio: { pt: 'rádio' },
+  shirt: { pt: 'camisa' },
+  pants: { pt: 'calça' },
+  dress: { pt: 'vestido' },
+  sock: { pt: 'meia' },
+  shoe: { pt: 'sapato' },
+  hat: { pt: 'chapéu' },
+  bag: { pt: 'bolsa' },
+  ring: { pt: 'anel' },
+  belt: { pt: 'cinto' },
+  umbrella: { pt: 'guarda-chuva' },
+  scarf: { pt: 'cachecol' },
+  skirt: { pt: 'saia' },
+  flower: { pt: 'flor' },
+  leaf: { pt: 'folha' },
+  bird: { pt: 'pássaro' },
+  bee: { pt: 'abelha' },
+  snail: { pt: 'caracol' },
+  butterfly: { pt: 'borboleta' },
+  mushroom: { pt: 'cogumelo' },
+  bucket: { pt: 'balde' },
+  shovel: { pt: 'pá' },
+  frog: { pt: 'sapo' },
+  cat: { pt: 'gato' },
+  boot: { pt: 'bota' },
+  cake: { pt: 'bolo' },
+  cookie: { pt: 'biscoito' },
+  donut: { pt: 'rosquinha' },
+  pie: { pt: 'torta' },
+  candy: { pt: 'bala' },
+  lollipop: { pt: 'pirulito' },
+  'ice cream': { pt: 'sorvete' },
+  milk: { pt: 'leite' },
+  juice: { pt: 'suco' },
+  popcorn: { pt: 'pipoca' },
+  cupcake: { pt: 'bolinho' },
+  cherry: { pt: 'cereja' },
 };
 
-// miolo do <svg>; a cor é escolhida pelo número da cópia
-export function desenho(palavra, copia = 0) {
-  const { svg, cores } = OBJETOS[palavra];
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">${svg(cores[copia % cores.length])}</svg>`;
-}
+export const VERSOES = 3;
+export const arquivo = (palavra, copia = 0) => `img/${palavra.replace(' ', '-')}-${copia % VERSOES}.webp`;
+export const desenho = (palavra, copia) => `<img src="${arquivo(palavra, copia)}" alt="" draggable="false">`;
