@@ -1,0 +1,11 @@
+{
+  "name": "Casa Arrumada", "short_name": "Casa Arrumada",
+  "description": "Arrume a casa e aprenda palavras em inglês",
+  "lang": "pt-BR", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+  "background_color": "#f7dcb2", "theme_color": "#2f7fd6",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
